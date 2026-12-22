@@ -18,7 +18,7 @@ interface Recognition {
 
 type RecognitionConstructor = new () => Recognition
 
-export type SpeechProblem = 'unsupported' | 'blocked' | 'no-mic' | 'offline' | 'no-language' | 'no-speech' | 'other'
+export type SpeechProblem = 'unsupported' | 'blocked' | 'no-mic' | 'offline' | 'no-service' | 'no-language' | 'no-speech' | 'other'
 
 export interface Listening {
   /** Finish now and check what was heard so far. */
@@ -60,7 +60,8 @@ function toProblem(error: string): SpeechProblem {
     case 'audio-capture':
       return 'no-mic'
     case 'network':
-      return 'offline'
+      // Browsers also report this when online, if they cannot use their speech service.
+      return navigator.onLine ? 'no-service' : 'offline'
     case 'language-not-supported':
       return 'no-language'
     case 'no-speech':

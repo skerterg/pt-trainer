@@ -52,7 +52,6 @@ describe('listen', () => {
 
   it.each([
     ['not-allowed', 'blocked'],
-    ['network', 'offline'],
     ['no-speech', 'no-speech'],
   ])('turns the error %s into %s, not into a failed attempt', (error, problem) => {
     const cb = callbacks()
@@ -61,6 +60,18 @@ describe('listen', () => {
     FakeRecognition.last.onend?.()
     expect(cb.onProblem).toHaveBeenCalledExactlyOnceWith(problem)
     expect(cb.onDone).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [false, 'offline'],
+    [true, 'no-service'],
+  ])('explains a network error when navigator.onLine is %s', (onLine, problem) => {
+    vi.stubGlobal('navigator', { onLine })
+    const cb = callbacks()
+    listen(cb)
+    FakeRecognition.last.onerror?.({ error: 'network' })
+    FakeRecognition.last.onend?.()
+    expect(cb.onProblem).toHaveBeenCalledExactlyOnceWith(problem)
   })
 
   it('finishes even if the browser never reports the end', () => {

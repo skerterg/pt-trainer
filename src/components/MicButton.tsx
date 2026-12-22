@@ -6,6 +6,8 @@ const PROBLEMS: Record<SpeechProblem, string> = {
   blocked: 'The microphone or speech recognition is blocked. Allow it in your browser settings, then try again.',
   'no-mic': 'No microphone was found.',
   offline: 'Checking speech needs an internet connection. You can judge it yourself for now.',
+  'no-service':
+    'This browser couldn’t reach its speech service. Try Google Chrome, and turn off any VPN. You can judge it yourself for now.',
   'no-language': 'This device can’t recognize European Portuguese. You can judge it yourself.',
   'no-speech': 'Nothing was heard. Tap and try again.',
   other: 'The microphone stopped unexpectedly. Tap and try again.',
