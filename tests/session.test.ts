@@ -51,7 +51,7 @@ describe('moreSentences', () => {
 
   it('offers nothing while the block check is unfinished, or when everything is learned', () => {
     expect(moreSentences(data, new Map(range(1, 10).map((id) => [id, markLearned(id, TODAY)])))).toEqual([])
-    expect(moreSentences(data, new Map(passBlock(range(1, 50), TODAY)))).toEqual([])
+    expect(moreSentences(data, new Map(passBlock(range(1, data.length), TODAY)))).toEqual([])
   })
 })
 
