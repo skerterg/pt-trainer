@@ -8,12 +8,13 @@ import { useSpeechCheck } from './useSpeechCheck'
 
 interface Props {
   sentence: Sentence
+  speechCheck: boolean
   busy: boolean
   onAttempt(details: AttemptDetails): void
   onDone(passed: boolean): void
 }
 
-export function RecallCard({ sentence, busy, onAttempt, onDone }: Props) {
+export function RecallCard({ sentence, speechCheck, busy, onAttempt, onDone }: Props) {
   const [gaveUp, setGaveUp] = useState(false)
   const speech = useSpeechCheck(sentence, (transcript, result) =>
     onAttempt({ method: 'speech', transcript, score: result.score, passed: result.passed }),
@@ -64,8 +65,8 @@ export function RecallCard({ sentence, busy, onAttempt, onDone }: Props) {
       <div className="card-actions">
         {!revealed && (
           <>
-            <MicButton speech={speech} idleLabel="Tap and speak" />
-            <button type="button" className="button" onClick={showAnswer}>
+            {speechCheck && <MicButton speech={speech} idleLabel="Tap and speak" />}
+            <button type="button" className={speechCheck ? 'button' : 'button is-primary'} onClick={showAnswer}>
               Show answer
             </button>
           </>
@@ -88,9 +89,9 @@ export function RecallCard({ sentence, busy, onAttempt, onDone }: Props) {
         {gaveUp && !checked && (
           <>
             <button type="button" className="button" onClick={() => judge(true)} disabled={busy}>
-              I said it right
+              {speechCheck ? 'I said it right' : 'I knew it'}
             </button>
-            <button type="button" className="button is-primary" onClick={() => judge(false)} disabled={busy}>
+            <button type="button" className="button" onClick={() => judge(false)} disabled={busy}>
               I didn’t know it
             </button>
           </>

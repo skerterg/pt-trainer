@@ -13,6 +13,7 @@ const PHASES: Record<Phase, string> = {
 
 interface Props {
   initialSteps: Step[]
+  speechCheck: boolean
   sentences: ReadonlyMap<number, Sentence>
   onAttempt(sentenceId: number, mode: Mode, details: AttemptDetails): void
   onLearned(sentenceId: number): Promise<void>
@@ -20,7 +21,7 @@ interface Props {
   onClose(): void
 }
 
-export function Session({ initialSteps, sentences, onAttempt, onLearned, onRecalled, onClose }: Props) {
+export function Session({ initialSteps, speechCheck, sentences, onAttempt, onLearned, onRecalled, onClose }: Props) {
   const [steps, setSteps] = useState(initialSteps)
   const [index, setIndex] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -92,6 +93,7 @@ export function Session({ initialSteps, sentences, onAttempt, onLearned, onRecal
         <LearnCard
           key={index}
           sentence={sentence}
+          speechCheck={speechCheck}
           busy={busy}
           onAttempt={(details) => onAttempt(sentenceId, 'learn', details)}
           onDone={() => void advance(() => onLearned(sentenceId), false)}
@@ -100,6 +102,7 @@ export function Session({ initialSteps, sentences, onAttempt, onLearned, onRecal
         <RecallCard
           key={index}
           sentence={sentence}
+          speechCheck={speechCheck}
           busy={busy}
           onAttempt={(details) => onAttempt(sentenceId, 'recall', details)}
           onDone={(passed) => void advance(() => onRecalled(sentenceId, passed), !passed)}

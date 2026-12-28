@@ -27,6 +27,18 @@ export function Settings({ settings, onChange }: Props) {
           ))}
         </div>
       </fieldset>
+      <label className="switch">
+        <span>
+          Check my speech with the microphone
+          <small>Needs internet. Works in Chrome, not in Brave.</small>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={settings.speechCheck}
+          onChange={(event) => onChange({ ...settings, speechCheck: event.target.checked })}
+        />
+      </label>
       <p className="muted">
         The next block of 10 opens once you have recalled every sentence in the current one.
       </p>

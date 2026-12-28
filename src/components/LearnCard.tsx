@@ -9,12 +9,13 @@ export type AttemptDetails = Omit<Attempt, 'sentenceId' | 'mode' | 'at'>
 
 interface Props {
   sentence: Sentence
+  speechCheck: boolean
   busy: boolean
   onAttempt(details: AttemptDetails): void
   onDone(): void
 }
 
-export function LearnCard({ sentence, busy, onAttempt, onDone }: Props) {
+export function LearnCard({ sentence, speechCheck, busy, onAttempt, onDone }: Props) {
   const [overridden, setOverridden] = useState(false)
   const speech = useSpeechCheck(sentence, (transcript, result) => {
     setOverridden(false)
@@ -45,7 +46,11 @@ export function LearnCard({ sentence, busy, onAttempt, onDone }: Props) {
         {checked && <DiffView result={checked.result} passed={!failed} />}
       </div>
       <div className="card-actions">
-        <MicButton speech={speech} idleLabel="Tap and repeat the sentence" />
+        {speechCheck ? (
+          <MicButton speech={speech} idleLabel="Tap and repeat the sentence" />
+        ) : (
+          <p className="mic-hint">Listen, then repeat it aloud or in your head</p>
+        )}
         {failed && (
           <button type="button" className="button is-quiet" onClick={override}>
             I said it right
@@ -53,7 +58,7 @@ export function LearnCard({ sentence, busy, onAttempt, onDone }: Props) {
         )}
         <button
           type="button"
-          className={checked && !failed ? 'button is-primary' : 'button'}
+          className={!speechCheck || (checked && !failed) ? 'button is-primary' : 'button'}
           onClick={onDone}
           disabled={busy}
         >

@@ -19,6 +19,12 @@ The audio script needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`, see [.env.e
 
 Every push to `main` tests, builds and publishes the app to GitHub Pages. This needs one setting: in the repository, open Settings → Pages and set Source to "GitHub Actions".
 
+## Practising
+
+- **Learn:** hear the sentence, repeat it, continue.
+- **Recall:** see the English, say the Portuguese aloud or in your head, show the answer, then mark whether you knew it.
+- The microphone check described in SPEC.md is optional and off by default. Turn it on in Settings. It needs internet and a browser with speech recognition, such as Chrome.
+
 ## How reviews work
 
 - A new sentence enters box 1 when it passes the block check. Each pass on a later review moves it up a box: 1, 3, 7, 14, 30, then 90 days.

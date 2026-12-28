@@ -208,6 +208,53 @@ button:disabled {
   outline-offset: 2px;
 }
 
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.switch small {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.switch input {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  appearance: none;
+  background: var(--muted);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.switch input::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  background: var(--surface);
+  border-radius: 50%;
+  transition: translate 0.15s;
+}
+
+.switch input:checked {
+  background: var(--blue);
+}
+
+.switch input:checked::before {
+  translate: 20px 0;
+}
+
 .tabs {
   position: sticky;
   bottom: 0;

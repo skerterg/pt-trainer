@@ -14,6 +14,8 @@ import type { Mode, Progress, Sentence, Settings as SettingsValues } from './typ
 const sentences: Sentence[] = data
 const byId = new Map(sentences.map((sentence) => [sentence.id, sentence]))
 
+const BLOCKS_AHEAD = 3
+
 const TABS = [
   { id: 'home', label: 'Today' },
   { id: 'stats', label: 'Stats' },
@@ -46,11 +48,11 @@ export function App() {
 
   const block = useMemo(() => (state ? currentBlock(sentences, state.progress) : null), [state])
 
-  // Keep every unlocked block and the next one available offline.
+  // Keep every unlocked block and the next few available offline, enough for some days without a connection.
   const loaded = state !== null
   useEffect(() => {
     if (!loaded) return
-    const last = block === null ? Infinity : block + 1
+    const last = block === null ? Infinity : block + BLOCKS_AHEAD
     void saveForOffline(sentences.filter((item) => item.block <= last).map((item) => item.id))
   }, [loaded, block])
 
@@ -115,6 +117,7 @@ export function App() {
     return (
       <Session
         initialSteps={steps}
+        speechCheck={settings.speechCheck}
         sentences={byId}
         onAttempt={recordAttempt}
         onLearned={learned}

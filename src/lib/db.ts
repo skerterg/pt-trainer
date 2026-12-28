@@ -8,7 +8,7 @@ interface Schema extends DBSchema {
   settings: { key: string; value: Settings }
 }
 
-export const DEFAULT_SETTINGS: Settings = { dailyNew: 10 }
+export const DEFAULT_SETTINGS: Settings = { dailyNew: 10, speechCheck: false }
 
 let connection: Promise<IDBPDatabase<Schema>> | null = null
 

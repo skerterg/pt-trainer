@@ -40,4 +40,6 @@ export interface Attempt {
 
 export interface Settings {
   dailyNew: number
+  /** Check spoken sentences with the microphone. When off, the user judges each answer. */
+  speechCheck: boolean
 }
