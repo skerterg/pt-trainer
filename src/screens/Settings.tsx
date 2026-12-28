@@ -40,7 +40,8 @@ export function Settings({ settings, onChange }: Props) {
         />
       </label>
       <p className="muted">
-        The next block of 10 opens once you have recalled every sentence in the current one.
+        The next block of 10 opens once you have recalled every sentence in the current one. You can always learn
+        more after your daily sentences.
       </p>
       <p className="muted">
         Your progress is stored only on this device. Clearing this site’s data in the browser deletes it.

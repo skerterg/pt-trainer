@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import data from '../data/sentences.json'
 import { gradeRecall, markLearned } from '../src/lib/leitner'
-import { buildSteps, planToday, withRetry } from '../src/lib/session'
+import { buildSteps, moreSentences, planToday, withRetry } from '../src/lib/session'
 import type { Progress } from '../src/types'
 
 const TODAY = '2026-12-22'
@@ -35,6 +35,23 @@ describe('planToday', () => {
   it('keeps an unfinished retry for the next session', () => {
     const failed = gradeRecall(markLearned(1, TODAY), false, TODAY)
     expect(planToday(data, new Map([[1, failed]]), TODAY, 10).reviews).toEqual([1])
+  })
+})
+
+describe('moreSentences', () => {
+  it('offers the next block after the daily limit is used up', () => {
+    const done = new Map(passBlock(range(1, 10), TODAY))
+    expect(planToday(data, done, TODAY, 10).fresh).toEqual([])
+    expect(moreSentences(data, done)).toEqual(range(11, 20))
+  })
+
+  it('offers only the rest of a started block', () => {
+    expect(moreSentences(data, new Map(passBlock(range(1, 5), TODAY)))).toEqual(range(6, 10))
+  })
+
+  it('offers nothing while the block check is unfinished, or when everything is learned', () => {
+    expect(moreSentences(data, new Map(range(1, 10).map((id) => [id, markLearned(id, TODAY)])))).toEqual([])
+    expect(moreSentences(data, new Map(passBlock(range(1, 50), TODAY)))).toEqual([])
   })
 })
 

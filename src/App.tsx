@@ -4,7 +4,7 @@ import type { AttemptDetails } from './components/LearnCard'
 import { saveForOffline, stopAudio, unlockAudio } from './lib/audio'
 import { loadState, logAttempt, saveProgress, saveSettings, type SavedState } from './lib/db'
 import { currentBlock, gradeRecall, markLearned, streak, toDay } from './lib/leitner'
-import { buildSteps, planToday, type Step } from './lib/session'
+import { buildSteps, moreSentences, planToday, type Step, type TodayPlan } from './lib/session'
 import { Home } from './screens/Home'
 import { Session } from './screens/Session'
 import { Settings } from './screens/Settings'
@@ -28,7 +28,7 @@ export function App() {
   const [state, setState] = useState<SavedState | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [tab, setTab] = useState<Tab>('home')
-  const [steps, setSteps] = useState<Step[] | null>(null)
+  const [session, setSession] = useState<{ key: number; steps: Step[] } | null>(null)
   const [today, setToday] = useState(() => toDay(new Date()))
 
   useEffect(() => {
@@ -106,25 +106,32 @@ export function App() {
 
   const plan = planToday(sentences, progress, today, settings.dailyNew)
 
-  function start() {
+  const more = moreSentences(sentences, progress)
+
+  const startMore = () => start({ ...plan, fresh: more })
+
+  function start(chosen: TodayPlan) {
     unlockAudio()
     // Ask the browser not to clear the saved progress when space runs low.
     void navigator.storage?.persist?.().catch(() => {})
-    setSteps(buildSteps(plan))
+    setSession((current) => ({ key: (current?.key ?? 0) + 1, steps: buildSteps(chosen) }))
   }
 
-  if (steps) {
+  if (session) {
     return (
       <Session
-        initialSteps={steps}
+        key={session.key}
+        initialSteps={session.steps}
+        moreCount={more.length}
         speechCheck={settings.speechCheck}
         sentences={byId}
         onAttempt={recordAttempt}
         onLearned={learned}
         onRecalled={recalled}
+        onMore={startMore}
         onClose={() => {
           stopAudio()
-          setSteps(null)
+          setSession(null)
         }}
       />
     )
@@ -132,7 +139,16 @@ export function App() {
 
   return (
     <div className="shell">
-      {tab === 'home' && <Home plan={plan} block={block} learnedAnything={progress.size > 0} onStart={start} />}
+      {tab === 'home' && (
+        <Home
+          plan={plan}
+          block={block}
+          learnedAnything={progress.size > 0}
+          moreCount={more.length}
+          onStart={() => start(plan)}
+          onMore={startMore}
+        />
+      )}
       {tab === 'stats' && (
         <Stats
           learned={progress.size}

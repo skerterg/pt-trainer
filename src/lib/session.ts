@@ -40,6 +40,11 @@ export function planToday(
   }
 }
 
+/** The rest of the open block, ignoring the daily limit. For learning more on request. */
+export function moreSentences(sentences: readonly Sentence[], progress: ProgressMap): number[] {
+  return planToday(sentences, progress, '', Infinity).fresh
+}
+
 export function shuffle<T>(items: readonly T[], random: () => number = Math.random): T[] {
   const result = [...items]
   for (let i = result.length - 1; i > 0; i--) {

@@ -27,6 +27,7 @@ Every push to `main` tests, builds and publishes the app to GitHub Pages. This n
 
 ## How reviews work
 
+- After a session you can learn 10 more, as often as you like. The daily number in Settings only decides what a normal session contains.
 - A new sentence enters box 1 when it passes the block check. Each pass on a later review moves it up a box: 1, 3, 7, 14, 30, then 90 days.
 - A fail sends it back to box 1. It repeats at the end of the session until it passes, and is then due the next day.
 - Microphone problems, such as no connection or silence, never count as a fail.

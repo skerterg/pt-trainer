@@ -14,14 +14,27 @@ const PHASES: Record<Phase, string> = {
 interface Props {
   initialSteps: Step[]
   speechCheck: boolean
+  /** New sentences that could be learned right after this session. */
+  moreCount: number
   sentences: ReadonlyMap<number, Sentence>
   onAttempt(sentenceId: number, mode: Mode, details: AttemptDetails): void
   onLearned(sentenceId: number): Promise<void>
   onRecalled(sentenceId: number, passed: boolean): Promise<void>
+  onMore(): void
   onClose(): void
 }
 
-export function Session({ initialSteps, speechCheck, sentences, onAttempt, onLearned, onRecalled, onClose }: Props) {
+export function Session({
+  initialSteps,
+  speechCheck,
+  moreCount,
+  sentences,
+  onAttempt,
+  onLearned,
+  onRecalled,
+  onMore,
+  onClose,
+}: Props) {
   const [steps, setSteps] = useState(initialSteps)
   const [index, setIndex] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -46,7 +59,12 @@ export function Session({ initialSteps, speechCheck, sentences, onAttempt, onLea
           </p>
         </div>
         <div className="card-actions">
-          <button type="button" className="button is-primary" onClick={onClose}>
+          {moreCount > 0 && (
+            <button type="button" className="button is-primary" onClick={onMore}>
+              Learn {moreCount} more
+            </button>
+          )}
+          <button type="button" className={moreCount > 0 ? 'button' : 'button is-primary'} onClick={onClose}>
             Done
           </button>
         </div>
