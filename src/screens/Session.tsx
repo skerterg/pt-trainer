@@ -9,6 +9,7 @@ const PHASES: Record<Phase, string> = {
   learn: 'New sentence',
   check: 'Block check',
   retry: 'Try again',
+  practice: 'Practice',
 }
 
 interface Props {

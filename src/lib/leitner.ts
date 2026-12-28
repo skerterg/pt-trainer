@@ -24,6 +24,8 @@ export function gradeRecall(progress: Progress, passed: boolean, today: Day): Pr
     // Stays due today until the retry passes, even if the session is closed first.
     return { ...progress, box: 1, due: today, failedOn: today }
   }
+  // Extra practice before the due date: getting it right early proves little, so the schedule stays.
+  if (progress.passedRecall && !isDue(progress, today)) return progress
   const isRetry = progress.failedOn === today
   const box = isRetry ? 1 : Math.min(progress.box + 1, INTERVALS.length)
   return { ...progress, box, due: addDays(today, INTERVALS[box - 1]!), passedRecall: true }

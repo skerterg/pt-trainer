@@ -208,6 +208,37 @@ button:disabled {
   outline-offset: 2px;
 }
 
+.blocks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.blocks li {
+  border-bottom: 1px solid var(--line);
+}
+
+.blocks button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+  width: 100%;
+  padding: 14px 0;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+.block-name {
+  font-weight: 650;
+}
+
+.block-count,
+.block-example {
+  color: var(--muted);
+}
+
 .switch {
   display: flex;
   align-items: center;
@@ -259,7 +290,7 @@ button:disabled {
   position: sticky;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
   background: var(--bg);
   border-top: 1px solid var(--line);

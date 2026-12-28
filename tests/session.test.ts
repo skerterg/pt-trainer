@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import data from '../data/sentences.json'
 import { gradeRecall, markLearned } from '../src/lib/leitner'
-import { buildSteps, moreSentences, planToday, withRetry } from '../src/lib/session'
+import { buildPractice, buildSteps, learnedBlocks, moreSentences, planToday, withRetry } from '../src/lib/session'
 import type { Progress } from '../src/types'
 
 const TODAY = '2026-12-22'
@@ -52,6 +52,24 @@ describe('moreSentences', () => {
   it('offers nothing while the block check is unfinished, or when everything is learned', () => {
     expect(moreSentences(data, new Map(range(1, 10).map((id) => [id, markLearned(id, TODAY)])))).toEqual([])
     expect(moreSentences(data, new Map(passBlock(range(1, 50), TODAY)))).toEqual([])
+  })
+})
+
+describe('block practice', () => {
+  const progress = new Map(passBlock(range(1, 13), TODAY))
+
+  it('lists only blocks with learned sentences', () => {
+    expect(learnedBlocks(data, new Map())).toEqual([])
+    expect(learnedBlocks(data, progress)).toEqual([
+      { block: 1, example: 'Olá, como estás?', learned: 10, total: 10 },
+      { block: 2, example: 'Queria um café, por favor.', learned: 3, total: 10 },
+    ])
+  })
+
+  it('covers the learned sentences of one block, due or not', () => {
+    const steps = buildPractice(data, progress, 2)
+    expect(steps.map((step) => step.sentenceId).sort()).toEqual([11, 12, 13])
+    expect(steps.every((step) => step.phase === 'practice')).toBe(true)
   })
 })
 

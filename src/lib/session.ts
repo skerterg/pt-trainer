@@ -1,7 +1,7 @@
 import type { Day, ProgressMap, Sentence } from '../types'
 import { currentBlock, isDue } from './leitner'
 
-export type Phase = 'review' | 'learn' | 'check' | 'retry'
+export type Phase = 'review' | 'learn' | 'check' | 'retry' | 'practice'
 
 export interface Step {
   sentenceId: number
@@ -62,6 +62,37 @@ export function buildSteps(plan: TodayPlan, random?: () => number): Step[] {
     ...plan.fresh.map(step('learn')),
     ...shuffle([...plan.unchecked, ...plan.fresh], random).map(step('check')),
   ]
+}
+
+export interface LearnedBlock {
+  block: number
+  /** The first sentence, to recognize the block by. */
+  example: string
+  learned: number
+  total: number
+}
+
+/** Blocks with at least one learned sentence, for extra practice. */
+export function learnedBlocks(sentences: readonly Sentence[], progress: ProgressMap): LearnedBlock[] {
+  const blocks = new Map<number, LearnedBlock>()
+  for (const { id, block, pt } of sentences) {
+    const entry = blocks.get(block) ?? { block, example: pt, learned: 0, total: 0 }
+    entry.total++
+    if (progress.has(id)) entry.learned++
+    blocks.set(block, entry)
+  }
+  return [...blocks.values()].filter((entry) => entry.learned > 0).sort((a, b) => a.block - b.block)
+}
+
+/** A shuffled Recall round of everything learned in one block, whether or not it is due. */
+export function buildPractice(
+  sentences: readonly Sentence[],
+  progress: ProgressMap,
+  block: number,
+  random?: () => number,
+): Step[] {
+  const ids = sentences.filter((item) => item.block === block && progress.has(item.id)).map((item) => item.id)
+  return shuffle(ids, random).map((sentenceId) => ({ sentenceId, phase: 'practice' }))
 }
 
 /** A failed sentence comes back at the end of the session, until it passes. */

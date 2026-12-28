@@ -4,7 +4,16 @@ import type { AttemptDetails } from './components/LearnCard'
 import { saveForOffline, stopAudio, unlockAudio } from './lib/audio'
 import { loadState, logAttempt, saveProgress, saveSettings, type SavedState } from './lib/db'
 import { currentBlock, gradeRecall, markLearned, streak, toDay } from './lib/leitner'
-import { buildSteps, moreSentences, planToday, type Step, type TodayPlan } from './lib/session'
+import {
+  buildPractice,
+  buildSteps,
+  learnedBlocks,
+  moreSentences,
+  planToday,
+  type Step,
+  type TodayPlan,
+} from './lib/session'
+import { Blocks } from './screens/Blocks'
 import { Home } from './screens/Home'
 import { Session } from './screens/Session'
 import { Settings } from './screens/Settings'
@@ -18,6 +27,7 @@ const BLOCKS_AHEAD = 3
 
 const TABS = [
   { id: 'home', label: 'Today' },
+  { id: 'blocks', label: 'Blocks' },
   { id: 'stats', label: 'Stats' },
   { id: 'settings', label: 'Settings' },
 ] as const
@@ -28,7 +38,7 @@ export function App() {
   const [state, setState] = useState<SavedState | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [tab, setTab] = useState<Tab>('home')
-  const [session, setSession] = useState<{ key: number; steps: Step[] } | null>(null)
+  const [session, setSession] = useState<{ key: number; steps: Step[]; canContinue: boolean } | null>(null)
   const [today, setToday] = useState(() => toDay(new Date()))
 
   useEffect(() => {
@@ -108,13 +118,16 @@ export function App() {
 
   const more = moreSentences(sentences, progress)
 
+  const start = (chosen: TodayPlan) => open(buildSteps(chosen), true)
   const startMore = () => start({ ...plan, fresh: more })
+  const practise = (chosen: number) => open(buildPractice(sentences, progress, chosen), false)
 
-  function start(chosen: TodayPlan) {
+  /** canContinue: offer more new sentences at the end. */
+  function open(steps: Step[], canContinue: boolean) {
     unlockAudio()
     // Ask the browser not to clear the saved progress when space runs low.
     void navigator.storage?.persist?.().catch(() => {})
-    setSession((current) => ({ key: (current?.key ?? 0) + 1, steps: buildSteps(chosen) }))
+    setSession((current) => ({ key: (current?.key ?? 0) + 1, steps, canContinue }))
   }
 
   if (session) {
@@ -122,7 +135,7 @@ export function App() {
       <Session
         key={session.key}
         initialSteps={session.steps}
-        moreCount={more.length}
+        moreCount={session.canContinue ? more.length : 0}
         speechCheck={settings.speechCheck}
         sentences={byId}
         onAttempt={recordAttempt}
@@ -149,6 +162,7 @@ export function App() {
           onMore={startMore}
         />
       )}
+      {tab === 'blocks' && <Blocks blocks={learnedBlocks(sentences, progress)} onPractise={practise} />}
       {tab === 'stats' && (
         <Stats
           learned={progress.size}

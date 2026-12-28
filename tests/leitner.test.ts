@@ -41,6 +41,13 @@ describe('gradeRecall', () => {
     expect(gradeRecall(failed, true, TODAY)).toMatchObject({ box: 1, due: '2026-12-23' })
   })
 
+  it('keeps the schedule when extra practice goes well before the due date', () => {
+    const item = { ...inBox(3), due: '2026-12-27' }
+    expect(gradeRecall(item, true, TODAY)).toEqual(item)
+    expect(gradeRecall(item, false, TODAY)).toMatchObject({ box: 1, due: TODAY })
+    expect(gradeRecall(item, true, '2026-12-27')).toMatchObject({ box: 4 })
+  })
+
   it('moves up again on a later day', () => {
     const failed = gradeRecall(inBox(5), false, TODAY)
     expect(gradeRecall(failed, true, '2026-12-23')).toMatchObject({ box: 2, due: '2026-12-26' })
