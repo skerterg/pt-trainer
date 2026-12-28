@@ -16,7 +16,7 @@ export function addDays(day: Day, count: number): Day {
 }
 
 export function markLearned(id: number, today: Day): Progress {
-  return { id, box: 0, due: today, learnedOn: today, passedRecall: false, failedOn: null }
+  return { id, box: 0, due: today, learnedOn: today, passedRecall: false, failedOn: null, updatedAt: 0 }
 }
 
 export function gradeRecall(progress: Progress, passed: boolean, today: Day): Progress {
@@ -29,6 +29,11 @@ export function gradeRecall(progress: Progress, passed: boolean, today: Day): Pr
   const isRetry = progress.failedOn === today
   const box = isRetry ? 1 : Math.min(progress.box + 1, INTERVALS.length)
   return { ...progress, box, due: addDays(today, INTERVALS[box - 1]!), passedRecall: true }
+}
+
+/** Stamps a change. Always later than the previous one, even if this device's clock runs behind. */
+export function stamp(item: Progress, previous: Progress | undefined, now: number): Progress {
+  return item === previous ? item : { ...item, updatedAt: Math.max(now, (previous?.updatedAt ?? 0) + 1) }
 }
 
 export function isDue(progress: Progress, today: Day): boolean {

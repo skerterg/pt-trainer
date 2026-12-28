@@ -239,6 +239,76 @@ button:disabled {
   color: var(--muted);
 }
 
+.account,
+.account form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.account {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.account h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.account label {
+  display: grid;
+  gap: 6px;
+}
+
+.account input {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+}
+
+.account-email {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.account-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.account-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+
+.account-links button {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.account .error {
+  margin-top: 0;
+}
+
+.account-notice {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+}
+
 .switch {
   display: flex;
   align-items: center;

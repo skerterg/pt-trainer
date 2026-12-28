@@ -21,6 +21,8 @@ export interface Progress {
   passedRecall: boolean
   /** Day of the last fail. A pass on the same day is a retry and does not move the box. */
   failedOn: Day | null
+  /** Time of the last change in ms. When two devices differ, the later one wins. */
+  updatedAt: number
 }
 
 export type ProgressMap = ReadonlyMap<number, Progress>
@@ -40,6 +42,8 @@ export interface Attempt {
 
 export interface Settings {
   dailyNew: number
+  /** When dailyNew was last changed, in ms. 0 = never. */
+  dailyNewAt: number
   /** Check spoken sentences with the microphone. When off, the user judges each answer. */
   speechCheck: boolean
 }

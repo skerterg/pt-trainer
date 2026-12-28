@@ -32,4 +32,12 @@ Every push to `main` tests, builds and publishes the app to GitHub Pages. This n
 - The Blocks screen repeats any learned block at any time. Knowing a sentence before it is due does not change its schedule, but missing it sends it back to box 1.
 - A fail sends it back to box 1. It repeats at the end of the session until it passes, and is then due the next day.
 - Microphone problems, such as no connection or silence, never count as a fail.
-- Progress is stored only in the browser on that device.
+- Progress is stored in the browser. With an account it is also saved online and shared between devices.
+
+## Accounts
+
+Optional sign-in with Firebase (email and password). The section in Settings appears once `src/firebase-config.ts` holds a project.
+
+- The app always works from the copy on the device, also offline, and syncs when it can. For each sentence the most recent answer wins.
+- Each account is one Firestore document, `users/{uid}`. [firestore.rules](firestore.rules) lets only its owner read or change it. Changes to that file must be pasted into the Firebase console by hand.
+- The microphone setting and the log of attempts stay on the device.

@@ -2,8 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import data from '../data/sentences.json'
 import type { AttemptDetails } from './components/LearnCard'
 import { saveForOffline, stopAudio, unlockAudio } from './lib/audio'
-import { loadState, logAttempt, saveProgress, saveSettings, type SavedState } from './lib/db'
-import { currentBlock, gradeRecall, markLearned, streak, toDay } from './lib/leitner'
+import {
+  DEFAULT_SETTINGS,
+  loadState,
+  logAttempt,
+  mergeState,
+  saveProgress,
+  saveSettings,
+  type SavedState,
+} from './lib/db'
+import { currentBlock, gradeRecall, markLearned, stamp, streak, toDay } from './lib/leitner'
 import {
   buildPractice,
   buildSteps,
@@ -13,6 +21,7 @@ import {
   type Step,
   type TodayPlan,
 } from './lib/session'
+import { useAccount } from './lib/useAccount'
 import { Blocks } from './screens/Blocks'
 import { Home } from './screens/Home'
 import { Session } from './screens/Session'
@@ -44,6 +53,11 @@ export function App() {
   useEffect(() => {
     loadState().then(setState, () => setLoadFailed(true))
   }, [])
+
+  const account = useAccount({
+    onRemote: (remote) => setState((current) => current && mergeState(current, remote)),
+    onCleared: () => setState({ progress: new Map(), days: new Set(), settings: DEFAULT_SETTINGS }),
+  })
 
   // An installed app can stay open overnight, so check the date whenever it comes back.
   useEffect(() => {
@@ -81,7 +95,8 @@ export function App() {
 
   const { progress, days, settings } = state
 
-  async function store(item: Progress, day: string) {
+  async function store(change: Progress, day: string) {
+    const item = stamp(change, progress.get(change.id), Date.now())
     await saveProgress(item, day)
     setState((current) =>
       current && {
@@ -90,6 +105,7 @@ export function App() {
         days: new Set(current.days).add(day),
       },
     )
+    account.changed()
   }
 
   function recordAttempt(sentenceId: number, mode: Mode, details: AttemptDetails) {
@@ -109,9 +125,10 @@ export function App() {
     await store(gradeRecall(item, passed, day), day)
   }
 
-  function changeSettings(next: SettingsValues) {
+  function changeSettings(values: SettingsValues) {
+    const next = values.dailyNew === settings.dailyNew ? values : { ...values, dailyNewAt: Date.now() }
     setState((current) => current && { ...current, settings: next })
-    saveSettings(next).catch(console.error)
+    saveSettings(next).then(account.changed, console.error)
   }
 
   const plan = planToday(sentences, progress, today, settings.dailyNew)
@@ -171,7 +188,7 @@ export function App() {
           streak={streak(days, today)}
         />
       )}
-      {tab === 'settings' && <Settings settings={settings} onChange={changeSettings} />}
+      {tab === 'settings' && <Settings settings={settings} account={account} onChange={changeSettings} />}
       <nav className="tabs" aria-label="Main">
         {TABS.map((item) => (
           <button

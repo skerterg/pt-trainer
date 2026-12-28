@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, currentBlock, gradeRecall, markLearned, streak, toDay } from '../src/lib/leitner'
+import { addDays, currentBlock, gradeRecall, markLearned, stamp, streak, toDay } from '../src/lib/leitner'
 import type { Progress, Sentence } from '../src/types'
 
 const TODAY = '2026-12-22'
 const inBox = (box: number): Progress => ({
-  id: 1, box, due: TODAY, learnedOn: '2026-12-01', passedRecall: true, failedOn: null,
+  id: 1, box, due: TODAY, learnedOn: '2026-12-01', passedRecall: true, failedOn: null, updatedAt: 0,
 })
 const sentence = (id: number, block: number): Sentence => ({ id, block, en: '', pt: '', alt: [], introduces: [] })
 
@@ -51,6 +51,16 @@ describe('gradeRecall', () => {
   it('moves up again on a later day', () => {
     const failed = gradeRecall(inBox(5), false, TODAY)
     expect(gradeRecall(failed, true, '2026-12-23')).toMatchObject({ box: 2, due: '2026-12-26' })
+  })
+})
+
+describe('stamp', () => {
+  it('dates changes, always later than the previous one, and leaves unchanged items alone', () => {
+    const item = { ...inBox(1), updatedAt: 500 }
+    expect(stamp(item, item, 900)).toBe(item)
+    expect(stamp({ ...item, box: 2 }, item, 900).updatedAt).toBe(900)
+    expect(stamp({ ...item, box: 2 }, item, 100).updatedAt).toBe(501)
+    expect(stamp(item, undefined, 900).updatedAt).toBe(900)
   })
 })
 

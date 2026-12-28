@@ -1,13 +1,16 @@
+import { AccountPanel } from '../components/AccountPanel'
+import type { Account } from '../lib/useAccount'
 import type { Settings as SettingsValues } from '../types'
 
 const DAILY_OPTIONS = [5, 10, 20, 30]
 
 interface Props {
   settings: SettingsValues
+  account: Account
   onChange(settings: SettingsValues): void
 }
 
-export function Settings({ settings, onChange }: Props) {
+export function Settings({ settings, account, onChange }: Props) {
   return (
     <main className="screen">
       <h1 className="screen-title">Settings</h1>
@@ -43,9 +46,12 @@ export function Settings({ settings, onChange }: Props) {
         The next block of 10 opens once you have recalled every sentence in the current one. You can always learn
         more after your daily sentences.
       </p>
-      <p className="muted">
-        Your progress is stored only on this device. Clearing this site’s data in the browser deletes it.
-      </p>
+      <AccountPanel account={account} />
+      {account.state.status !== 'signedIn' && (
+        <p className="muted">
+          Without an account, your progress is stored only in this browser. Clearing this site’s data deletes it.
+        </p>
+      )}
     </main>
   )
 }
